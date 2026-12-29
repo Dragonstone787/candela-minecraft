@@ -7,6 +7,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import threading
@@ -25,6 +26,8 @@ v = key(mc)
 run = BENCH / "runs" / name
 docs, results = [], {"played to the end": False}
 started = time.time()
+# Starts in fullscreen, as the game does when it was left that way, and only tries that.
+FULLSCREEN = bool(os.environ.get("FULLSCREEN"))
 
 
 class Candela(BaseHTTPRequestHandler):
@@ -79,7 +82,9 @@ def shot(label):
 
 def window():
     """The game's window: x, y, width and height of its picture, and whether it has a frame."""
-    ids = subprocess.run(["xdotool", "search", "--onlyvisible", "--name", "Minecraft"], capture_output=True, text=True).stdout.split()
+    # From 26.3 on, the title is one xdotool can't read.
+    by = ("--class", "com.mojang.minecraft") if v >= [26, 3] else ("--name", "Minecraft")
+    ids = subprocess.run(["xdotool", "search", "--onlyvisible", *by], capture_output=True, text=True).stdout.split()
     for w in ids:
         out = subprocess.run(["xwininfo", "-id", w], capture_output=True, text=True).stdout
         n = [int(re.search(rf"{k}:\s+(-?\d+)", out)[1]) for k in ("Absolute upper-left X", "Absolute upper-left Y", "Width", "Height")]
@@ -90,6 +95,15 @@ def window():
     return None, None
 
 
+def covers(w):
+    return w[0] is not None and w[0][2] == 1280 and w[0][3] >= 720
+
+
+def framed_as(before):
+    place, frame = window()
+    return bool(frame) and place[2:] == before[0][2:]
+
+
 def press_fullscreen():
     # From 1.13 to 1.16 the window library doesn't get this screen's F11, so it's G there. The first Forge for 1.15
     # ignores other keys in the options, and gets F11 by the key's number.
@@ -97,10 +111,19 @@ def press_fullscreen():
     subprocess.run(["xdotool", "keydown", k, "sleep", "0.15", "keyup", k])
 
 
-def fullscreen():
-    """The fullscreen key twice: borderless over the whole screen, and back to the window as it was."""
-    before = window()
-    press_fullscreen()
+def fullscreen(already=False):
+    """The fullscreen key twice: borderless over the whole screen, and back to the window as it was.
+
+    already: the game has started in fullscreen."""
+    before = ([213, 120, 854, 480], True) if already else window()
+    if not already:
+        press_fullscreen()
+    if v >= [26]:
+        # The game does it itself.
+        check("fullscreen", lambda: covers(window()), 6)
+        press_fullscreen()
+        check("back to a window", lambda: framed_as(before), 6)
+        return
     over = [0, 0, 1280, 721]
     # From 1.13 to 1.15.1 the frame stays here (on Linux), out of sight around the screen.
     framed = [1, 13] <= v < [1, 15, 2]
@@ -115,7 +138,7 @@ def fullscreen():
     other.kill()
     time.sleep(0.5)
     press_fullscreen()
-    check("back to a window", lambda: window()[1] and window()[0][2:] == before[0][2:], 6)
+    check("back to a window", lambda: framed_as(before), 6)
     print("    ", "->", window(), flush=True)
 
 
@@ -153,7 +176,7 @@ shutil.copy(os.environ["CANDELA_JAR"], run / "game/mods")
     *([f"version:{data_version()}"] if v >= [1, 13] else []),
     "onboardAccessibility:false", "skipMultiplayerWarning:true", "joinedFirstServer:true", "tutorialStep:none", "narrator:0", "lastServer:127.0.0.1",
     "pauseOnLostFocus:false", "renderDistance:2" if v >= [1, 7] else "viewDistance:3", "maxFps:30", "soundCategory_master:0.0",
-    "snooperEnabled:false", *(["key_key.fullscreen:key.keyboard.g"] if v >= [1, 13] else []),
+    "snooperEnabled:false", *(["fullscreen:true", "guiScale:2"] if FULLSCREEN else []), *(["key_key.fullscreen:key.keyboard.g"] if v >= [1, 13] else []),
     "lang:en_us" if v >= [1, 11] else "lang:en_US", ""]))
 os.environ["XDG_DATA_HOME"] = str(run / "data")
 link = run / "data/candela/minecraft.json"
@@ -194,14 +217,20 @@ cmd = command(version, mc, run, jvm)
 (run / "command.txt").write_text("\n".join(cmd))
 client = subprocess.Popen(cmd, cwd=run / "game", stdout=(run / "client.log").open("wb"), stderr=subprocess.STDOUT)
 try:
-    check("starts, and Candela hears of it", lambda: docs, 100)
+    if not check("starts, and Candela hears of it", lambda: docs, 100) and client.poll() is None:
+        # What each thread is waiting for goes into the game's log.
+        client.send_signal(signal.SIGQUIT)
     # (Old versions can be in the world before the first document.)
     if docs and not docs[0]["in_world"]:
         check("in the menu", lambda: any(d["in_menu"] and not d["in_world"] for d in docs), 5)
     if through_menu(mc):
         import menu
         menu.join(window())
-    if check("joins a world", lambda: docs[-1]["in_world"], 40):
+    if check("joins a world", lambda: docs[-1]["in_world"], 40) and FULLSCREEN:
+        time.sleep(3)
+        fullscreen(already=True)
+        fullscreen()
+    elif docs and docs[-1]["in_world"]:
         day = "minecraft:advance_time" if v >= [1, 21, 11] else "doDaylightCycle"
         tell(f"gamerule {day} false")
         tell("time set 6000")

@@ -20,7 +20,7 @@ python3 test/game/play.py all                       # or some of them, as above;
 
 Each version prints one line. `$CANDELA_BENCH/runs/<name>` has the rest: pictures, the game's log and every document
 the mod sent, and `runs/<name>.txt` lists the checks. `HOLD=60` keeps the game open for a minute, to look at something
-by hand.
+by hand, and `FULLSCREEN=1` starts it in fullscreen and only tries that.
 
 `server.py forge-1.20.1 ...` starts dedicated servers with the mod in their `mods` folder and checks that it doesn't
 disturb them.

@@ -4,18 +4,39 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Set;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import org.spongepowered.asm.service.MixinService;
 
-/** Points the mod's mixin at the one of its classes this version of the game has, so none is reported missing in the log. */
+/**
+ * Points the mod's mixin at the one of its classes this version of the game has, so none is reported missing in the log.
+ * Since 26.1 the game's fullscreen is borderless by itself, and the mixin stays out of it.
+ */
 public final class MixinPlugin implements IMixinConfigPlugin {
     @Override
     public boolean shouldApplyMixin(String target, String mixin) {
+        return find(target.replace('/', '.')) != null && !ownBorderless();
+    }
+
+    private static boolean ownBorderless() {
+        ClassNode options = find("net.minecraft.client.Options");
+        if (options != null) {
+            for (FieldNode field : options.fields) {
+                if (field.name.equals("exclusiveFullscreen")) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Reads a class without loading it. */
+    private static ClassNode find(String type) {
         try {
-            return MixinService.getService().getBytecodeProvider().getClassNode(target.replace('/', '.')) != null;
+            return MixinService.getService().getBytecodeProvider().getClassNode(type);
         } catch (ClassNotFoundException | IOException | RuntimeException | LinkageError e) {
-            return false;
+            return null;
         }
     }
 

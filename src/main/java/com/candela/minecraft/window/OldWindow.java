@@ -98,12 +98,14 @@ final class OldWindow {
     private void uncover(Object minecraft, boolean exclusive) throws LWJGLException {
         System.setProperty(NO_FRAME, "false");
         borderless = false;
+        Rectangle back = windowed != null ? windowed : new Rectangle(-1, -1, 854, 480);
         if (exclusive) {
             Display.setDisplayMode(Display.getDesktopDisplayMode());
             Display.setFullscreen(true);
+            // Where the game's window goes when it leaves fullscreen.
+            Display.setLocation(back.x, back.y);
         } else {
             // Setting the mode makes the window anew, with a frame this time.
-            Rectangle back = windowed != null ? windowed : new Rectangle(-1, -1, 854, 480);
             Display.setFullscreen(false);
             Display.setDisplayMode(new DisplayMode(back.width, back.height));
             Display.setLocation(back.x, back.y);

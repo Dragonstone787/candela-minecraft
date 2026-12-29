@@ -21,11 +21,12 @@ JAR = BENCH / "jar" / str(os.getpid()) / BUILT.name
 
 
 def play(name):
+    # The container's name is the lock: Docker refuses a second one, and two games would share one folder.
     out = BENCH / "runs" / f"{name}.txt"
     out.parent.mkdir(exist_ok=True)
     with out.open("wb") as f:
-        code = subprocess.run(["docker", "run", "--rm", "--network", "none", "--cpus", "5", "--memory", "6g", "--name", f"candela-play-{name}-{os.getpid()}",
-                               "--user", f"{os.getuid()}:{os.getgid()}", "-e", "HOME=/tmp/home", "-e", f"CANDELA_BENCH={BENCH}", "-e", f"CANDELA_JAR={JAR}", "-e", "HOLD",
+        code = subprocess.run(["docker", "run", "--rm", "--network", "none", "--cpus", "5", "--memory", "6g", "--name", f"candela-play-{name}",
+                               "--user", f"{os.getuid()}:{os.getgid()}", "-e", "HOME=/tmp/home", "-e", f"CANDELA_BENCH={BENCH}", "-e", f"CANDELA_JAR={JAR}", "-e", "HOLD", "-e", "FULLSCREEN",
                                "-v", f"{BENCH}:{BENCH}", "-v", f"{HERE}:{HERE}:ro", "-v", f"{JAR}:{JAR}:ro",
                                "candela-minecraft-test", "timeout", "420", "python3", f"{HERE}/inside.py", name], stdout=f, stderr=subprocess.STDOUT).returncode
     return name, code, out.read_text(errors="replace").splitlines()
