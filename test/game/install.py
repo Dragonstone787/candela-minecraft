@@ -29,23 +29,46 @@ def key(version):
     return [int(n) for n in re.findall(r"\d+", version)]
 
 
-def fetch(url, path, sha1=None):
-    """Downloads url to path unless it's there already. False when the server doesn't have it."""
+def curl(url, *args):
+    # Old profiles still have http addresses. All of these servers have https.
+    url = re.sub(r"^http://", "https://", url)
+    return subprocess.run(["curl", "-sfL", "--proto", "=https", "--proto-redir", "=https", "--retry", "2", "--max-time", "120", *args, url],
+                          stdout=subprocess.PIPE)
+
+
+def fetch(url, path, checksums=()):
+    """Downloads url to path unless it's there already. False when the server doesn't have it.
+
+    checksums is what the file may have, SHA-1 or SHA-256. A file with another one isn't kept."""
     path = Path(path)
-    if path.exists() and path.stat().st_size and (sha1 is None or digest(path) == sha1):
+    checksums = [checksums] if isinstance(checksums, str) else checksums
+    if path.exists() and path.stat().st_size and (not checksums or digest(path, checksums[0]) in checksums):
         return True
     path.parent.mkdir(parents=True, exist_ok=True)
     part = path.with_name(f"{path.name}.{os.getpid()}.{id(url)}.part")
-    r = subprocess.run(["curl", "-sfL", "--retry", "2", "--max-time", "120", "-o", part, url])
-    if r.returncode:
+    if curl(url, "-o", part).returncode:
         part.unlink(missing_ok=True)
         return False
+    if checksums and digest(part, checksums[0]) not in checksums:
+        part.unlink()
+        raise ValueError(f"{url} has another checksum than it should")
     part.replace(path)
     return True
 
 
-def digest(path):
-    return hashlib.sha1(Path(path).read_bytes()).hexdigest()
+def digest(path, like):
+    """The file's checksum, of the same kind as the one given."""
+    return hashlib.new("sha256" if len(like) == 64 else "sha1", Path(path).read_bytes()).hexdigest()
+
+
+def fetch_maven(url, path, checksums=()):
+    """Downloads a file from a Maven server, which has the checksum beside it if it isn't known already."""
+    path = Path(path)
+    if path.exists() and path.stat().st_size:
+        return True
+    if not checksums:
+        checksums = re.findall(r"^[0-9a-f]{40}\b", curl(f"{url}.sha1").stdout.decode(errors="replace").strip().lower())
+    return bool(checksums) and fetch(url, path, checksums)
 
 
 def versions():
@@ -101,15 +124,15 @@ def library(lib):
         natives = natives.replace("${arch}", "64")
         d = downloads.get("classifiers", {}).get(natives)
         path = d["path"] if d and "path" in d else maven_path(f"{lib['name']}:{natives}")
-        if (d and fetch(d["url"], LIBS / path, d["sha1"])) or any(fetch(m + path, LIBS / path) for m in MAVENS):
+        if (d and fetch(d["url"], LIBS / path, d["sha1"])) or any(fetch_maven(m + path, LIBS / path) for m in MAVENS):
             out.append((LIBS / path, True))
     if "artifact" in downloads or not natives:
         d = downloads.get("artifact")
         path = d["path"] if d else maven_path(lib["name"])
         if d and d["url"]:
-            fetch(d["url"], LIBS / path, d["sha1"])
-        elif not (LIBS / path).exists():
-            any(fetch(m + path, LIBS / path) for m in [lib.get("url", MAVENS[0]).rstrip("/") + "/", *MAVENS])
+            assert fetch(d["url"], LIBS / path, d["sha1"]), d["url"]
+        elif not any(fetch_maven(m + path, LIBS / path, lib.get("checksums")) for m in [lib.get("url", MAVENS[0]).rstrip("/") + "/", *MAVENS]):
+            raise FileNotFoundError(f"no server has {lib['name']} with a checksum")
         out.append((LIBS / path, False))
     return out
 
@@ -146,7 +169,7 @@ def install(name, url):
         return done.read_text()
     vanilla(mc)
     jar = META / "installers" / f"{name}.jar"
-    assert fetch(url, jar), url
+    assert fetch_maven(url, jar), url
     z = zipfile.ZipFile(jar)
     profile = json.loads(z.read("install_profile.json"))
     if "versionInfo" in profile:  # up to 1.12.2: a list of libraries, and Forge itself in the installer
@@ -178,11 +201,14 @@ def install(name, url):
     return version
 
 
-JAVAS = {f"jre{n}": f"https://api.adoptium.net/v3/binary/latest/{n}/ga/linux/x64/jre/hotspot/normal/eclipse" for n in (8, 17, 21, 25)}
+ADOPTIUM = "https://api.adoptium.net/v3/assets"
+WHICH = "architecture=x64&os=linux&image_type=jre&vendor=eclipse"
+JAVAS = {f"jre{n}": f"{ADOPTIUM}/latest/{n}/hotspot?{WHICH}" for n in (8, 17, 21, 25)}
 # Forge for 1.16.3 and 1.16.4 only starts with a Java 8 from before 2022, like the one in the Minecraft Launcher.
-JAVAS["jre8-old"] = "https://api.adoptium.net/v3/binary/version/jdk8u312-b07/linux/x64/jre/hotspot/normal/eclipse"
+JAVAS["jre8-old"] = f"{ADOPTIUM}/version/jdk8u312-b07?{WHICH}&jvm_impl=hotspot"
 # Forge up to 1.7.2 doesn't start with a newer one.
-JAVAS["jre7"] = "https://cdn.azul.com/zulu/bin/zulu7.56.0.11-ca-jdk7.0.352-linux_x64.tar.gz"
+JAVAS["jre7"] = ("https://cdn.azul.com/zulu/bin/zulu7.56.0.11-ca-jdk7.0.352-linux_x64.tar.gz",
+                 "8a7387c1ed151474301b6553c6046f865dc6c1e1890bcf106acc2780c55727c8")
 
 
 def java(name):
@@ -191,7 +217,13 @@ def java(name):
     if home.exists():
         return
     archive = META / f"{name}.tar.gz"
-    assert fetch(JAVAS[name], archive), JAVAS[name]
+    if isinstance(JAVAS[name], str):
+        build = json.loads(curl(JAVAS[name]).stdout)[0]
+        package = (build.get("binary") or build["binaries"][0])["package"]
+        url, checksum = package["link"], package["checksum"]
+    else:
+        url, checksum = JAVAS[name]
+    assert fetch(url, archive, checksum), url
     part = home.with_name(f"{name}.part")
     shutil.rmtree(part, ignore_errors=True)
     part.mkdir(parents=True)
