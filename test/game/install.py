@@ -83,8 +83,7 @@ def versions():
     newest = {}
     for v in read("forge.xml"):
         mc = v.split("-")[0]
-        # Forge's first installer is the one for 1.5.2.
-        if mc in known and key(mc) >= [1, 5, 2]:
+        if mc in known and key(mc) >= [1, 7, 10]:
             newest.setdefault(f"forge-{mc}", []).append((key(v.split("-")[1]), f"{FORGE}/{v}/forge-{v}-installer.jar"))
     for v in read("neo1201.xml"):
         if v.startswith("1.20.1-"):
@@ -182,10 +181,6 @@ def install(name, url):
         folder.mkdir(parents=True, exist_ok=True)
         (folder / f"{version}.json").write_text(json.dumps(info))
         libraries([lib for lib in info["libraries"] if lib["name"] != target["path"]])
-        if mc == "1.5.2":
-            # Forge fetches this at the first start, from an address that is gone. It checks the file itself.
-            data = "deobfuscation_data_1.5.2.zip"
-            assert fetch(f"https://files.prismlauncher.org/fmllibs/{data}", GAME / "fmllibs" / data, "446e55cd986582c70fcf12cb27bc00114c5adfd9")
     else:
         info = json.loads(z.read(profile["json"].lstrip("/")))
         version = info["id"]
@@ -206,9 +201,6 @@ WHICH = "architecture=x64&os=linux&image_type=jre&vendor=eclipse"
 JAVAS = {f"jre{n}": f"{ADOPTIUM}/latest/{n}/hotspot?{WHICH}" for n in (8, 17, 21, 25)}
 # Forge for 1.16.3 and 1.16.4 only starts with a Java 8 from before 2022, like the one in the Minecraft Launcher.
 JAVAS["jre8-old"] = f"{ADOPTIUM}/version/jdk8u312-b07?{WHICH}&jvm_impl=hotspot"
-# Forge up to 1.7.2 doesn't start with a newer one.
-JAVAS["jre7"] = ("https://cdn.azul.com/zulu/bin/zulu7.56.0.11-ca-jdk7.0.352-linux_x64.tar.gz",
-                 "8a7387c1ed151474301b6553c6046f865dc6c1e1890bcf106acc2780c55727c8")
 
 
 def java(name):
@@ -217,13 +209,9 @@ def java(name):
     if home.exists():
         return
     archive = META / f"{name}.tar.gz"
-    if isinstance(JAVAS[name], str):
-        build = json.loads(curl(JAVAS[name]).stdout)[0]
-        package = (build.get("binary") or build["binaries"][0])["package"]
-        url, checksum = package["link"], package["checksum"]
-    else:
-        url, checksum = JAVAS[name]
-    assert fetch(url, archive, checksum), url
+    build = json.loads(curl(JAVAS[name]).stdout)[0]
+    package = (build.get("binary") or build["binaries"][0])["package"]
+    assert fetch(package["link"], archive, package["checksum"]), package["link"]
     part = home.with_name(f"{name}.part")
     shutil.rmtree(part, ignore_errors=True)
     part.mkdir(parents=True)
@@ -234,7 +222,7 @@ def java(name):
 
 def java_for(mc):
     v = key(mc)
-    return BENCH / "jdk" / ("jre7" if v < [1, 7, 10] else "jre8-old" if v in ([1, 16, 3], [1, 16, 4]) else "jre8" if v < [1, 17] else "jre17" if v < [1, 20, 5]
+    return BENCH / "jdk" / ("jre8-old" if v in ([1, 16, 3], [1, 16, 4]) else "jre8" if v < [1, 17] else "jre17" if v < [1, 20, 5]
                             else "jre21" if v < [26] else "jre25")
 
 

@@ -6,7 +6,7 @@ import com.candela.minecraft.game.Read;
 import java.util.Locale;
 
 /**
- * Borderless fullscreen (Windows only, Minecraft 1.6.1 to 1.21.11). Exclusive
+ * Borderless fullscreen (Windows only, up to Minecraft 1.21.11). Exclusive
  * fullscreen takes the screen away from everything else: Candela stops seeing the
  * picture, and switching to another window blanks the screen. Borderless,
  * fullscreen is a window without a frame over the whole monitor the game is on,

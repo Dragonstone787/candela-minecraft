@@ -104,6 +104,8 @@ final class Modern {
      * them as different. Since 1.18.2 or so mods.toml says it ({@code displayTest}).
      */
     private static void ignoreServers() throws ReflectiveOperationException {
+        Supplier<String> version = () -> Candela.VERSION;
+        BiPredicate<String, Boolean> any = (theirs, fromServer) -> true;
         Class<?> context = Class.forName("net.minecraftforge.fml.ModLoadingContext");
         Object test;
         Object point;
@@ -112,23 +114,18 @@ final class Modern {
             pointType = Class.forName("net.minecraftforge.fml.ExtensionPoint");
             point = pointType.getField("DISPLAYTEST").get(null);
             test = Class.forName("org.apache.commons.lang3.tuple.Pair").getMethod("of", Object.class, Object.class)
-                    .invoke(null, new Version(), new AnyVersion());
+                    .invoke(null, version, any);
         } else if (Loaded.has("net.minecraftforge.fml.IExtensionPoint$DisplayTest") && has(context, "get")) {
             Class<?> type = Class.forName("net.minecraftforge.fml.IExtensionPoint$DisplayTest");
             pointType = Class.class;
             point = type;
-            test = type.getConstructor(Supplier.class, BiPredicate.class).newInstance(new Version(), new AnyVersion());
+            test = type.getConstructor(Supplier.class, BiPredicate.class).newInstance(version, any);
         } else {
             return;
         }
-        final Object result = test;
+        Supplier<Object> result = () -> test;
         context.getMethod("registerExtensionPoint", pointType, Supplier.class)
-                .invoke(context.getMethod("get").invoke(null), point, new Supplier<Object>() {
-                    @Override
-                    public Object get() {
-                        return result;
-                    }
-                });
+                .invoke(context.getMethod("get").invoke(null), point, result);
     }
 
     private static boolean has(Class<?> type, String method) {
@@ -138,19 +135,5 @@ final class Modern {
             }
         }
         return false;
-    }
-
-    private static final class Version implements Supplier<String> {
-        @Override
-        public String get() {
-            return Candela.VERSION;
-        }
-    }
-
-    private static final class AnyVersion implements BiPredicate<String, Boolean> {
-        @Override
-        public boolean test(String version, Boolean fromServer) {
-            return true;
-        }
     }
 }

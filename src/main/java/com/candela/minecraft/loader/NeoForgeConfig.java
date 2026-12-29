@@ -1,7 +1,6 @@
 package com.candela.minecraft.loader;
 
 import com.candela.minecraft.Settings;
-import net.minecraft.client.gui.screens.Screen;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.fml.config.ModConfig;
@@ -30,11 +29,6 @@ final class NeoForgeConfig {
                 .define(Settings.SEND_GAME_STATE, true);
         ModContainer container = ModLoadingContext.get().getActiveContainer();
         container.registerConfig(ModConfig.Type.CLIENT, builder.build());
-        container.registerExtensionPoint(IConfigScreenFactory.class, new IConfigScreenFactory() {
-            @Override
-            public Screen createScreen(ModContainer mod, Screen modListScreen) {
-                return new ConfigurationScreen(mod, modListScreen);
-            }
-        });
+        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
     }
 }

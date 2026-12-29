@@ -1,4 +1,4 @@
-// One jar for every Forge and NeoForge from Minecraft 1.5.2 on. It isn't built against
+// One jar for every Forge and NeoForge from Minecraft 1.7.10 on. It isn't built against
 // Minecraft or a mod loader: the mod looks up the few things it needs while the game runs
 // (see game/Read.java), and src/stubs has the signatures of the few loader and library
 // classes it does call. Nothing in src/stubs goes into the jar.
@@ -14,7 +14,6 @@ repositories {
 }
 
 java {
-    // The last JDK that still writes the Java 7 classes Minecraft up to 1.7.2 needs.
     toolchain.languageVersion = JavaLanguageVersion.of(17)
 }
 
@@ -23,27 +22,16 @@ sourceSets {
     main {
         compileClasspath += stubs.output
     }
-    // Only loaded since Minecraft 1.8, so it may name what Java 8 brought.
-    modern {
-        compileClasspath += stubs.output + main.output
-    }
-    test {
-        compileClasspath += modern.output
-        runtimeClasspath += modern.output
-    }
 }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.compilerArgs += ['-Xlint:all,-options,-processing,-classfile']
 }
-tasks.named('compileJava', JavaCompile) {
-    options.release = 7
-}
-['compileStubsJava', 'compileModernJava'].each {
+// Minecraft up to 1.16.5 runs on Java 8.
+['compileJava', 'compileStubsJava'].each {
     tasks.named(it, JavaCompile) {
-        sourceCompatibility = '7'
-        targetCompatibility = '7'
+        options.release = 8
     }
 }
 
@@ -66,7 +54,6 @@ tasks.named('processResources', ProcessResources) {
 }
 
 tasks.named('jar', Jar) {
-    from sourceSets.modern.output
     from('LICENSE') {
         into 'META-INF'
         rename { 'LICENSE-candela.txt' }

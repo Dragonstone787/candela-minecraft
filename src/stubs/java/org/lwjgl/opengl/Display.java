@@ -1,13 +1,10 @@
 package org.lwjgl.opengl;
 
-import java.awt.Canvas;
 import org.lwjgl.LWJGLException;
 
 /** LWJGL 2. */
 public final class Display {
     public static native boolean isCreated();
-
-    public static native Canvas getParent();
 
     public static native boolean isFullscreen();
 

@@ -13,10 +13,10 @@ It only runs on your side. Servers don't need it, and other players don't notice
 
 There is one jar for all of them:
 
-- **Forge** for Minecraft 1.5.2 to 26.4.1
+- **Forge** for Minecraft 1.7.10 to 26.4.1
 - **NeoForge** for Minecraft 1.20.1 to 26.4.1
 
-These are all the versions the two loaders have an installer for, 89 together, and the mod was played on each of them
+That's all 83 versions in that range that the two loaders have an installer for, and the mod was played on each of them
 with the newest Forge or NeoForge for that version. A later version of Minecraft will probably work too. If something
 in it was renamed, the light for that is missing, but the game runs.
 
@@ -24,10 +24,9 @@ Fabric and Quilt aren't supported.
 
 A few things depend on the version of Minecraft:
 
-- Up to 1.6.4, servers only tell the game that it rains, so there is no thunder.
-- Golden hearts came with 1.6, totems of undying with 1.11 and freezing in powder snow with 1.17.
-- The mod makes fullscreen borderless from 1.6.1 to 1.21.11. From 26.1 on Minecraft does that itself, unless you turn
-  on **Exclusive Fullscreen** in Video Settings. In 1.5.2, fullscreen stays as it is.
+- Totems of undying came with 1.11 and freezing in powder snow with 1.17.
+- The mod makes fullscreen borderless up to 1.21.11. From 26.1 on Minecraft does that itself, unless you turn on
+  **Exclusive Fullscreen** in Video Settings.
 
 ## Install it
 

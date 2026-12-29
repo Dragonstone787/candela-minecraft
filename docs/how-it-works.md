@@ -27,14 +27,12 @@ nothing, 0 or false. `Read` never throws.
 
 ## Class files
 
-Forge up to 1.7.2 looks through every class in the jar and stops at one it can't read, and it can't read anything newer
-than Java 7. So all classes in the jar are Java 7 classes. JDK 17 is the last one that writes them, and Gradle fetches
-it if it isn't there.
+Minecraft up to 1.16.5 runs on Java 8, so the whole mod is compiled for it. That's also the newest Java whose classes
+Forge for 1.7.10 can read, and it looks through every class in the jar. Gradle fetches the JDK for the build if it isn't
+there.
 
-- `src/main` is compiled against Java 7.
-- `src/modern` is only loaded since Minecraft 1.8 and may use Java 8.
-- `src/stubs` has the signatures of the few classes the mod calls directly, from the loaders, LWJGL and Mixin. They
-  are only there for the compiler and don't go into the jar.
+`src/stubs` has the signatures of the few classes the mod calls directly, from the loaders, LWJGL, Log4j and Mixin. They
+are only there for the compiler and don't go into the jar.
 
 ## Starting
 
@@ -42,7 +40,7 @@ Each loader finds its own entry:
 
 | Loader | Entry | Listed in |
 | --- | --- | --- |
-| Forge for 1.5.2 to 1.7.10 | `loader/OldForgeMod` | `mcmod.info` |
+| Forge for 1.7.10 | `loader/OldForgeMod` | `mcmod.info` |
 | Forge from 1.8, NeoForge 1.20.1 | `loader/ForgeMod` | `mcmod.info`, `mods.toml` |
 | NeoForge from 1.20.2 | `loader/NeoForgeMod` | `mods.toml`, `neoforge.mods.toml` |
 
@@ -57,8 +55,8 @@ after 20 of them the mod gives up.
 mixin steps in before Minecraft switches. On older versions nothing lets the mod in, so the game goes into its own
 fullscreen first and becomes borderless within a tick.
 
-Up to 1.7.10 the game leaves fullscreen as soon as another window is active. To keep Alt+Tab working, the mod lets it
-believe it's in a window while the borderless one is up.
+1.7.10 leaves fullscreen as soon as another window is active. To keep Alt+Tab working, the mod lets it believe it's in a
+window while the borderless one is up.
 
 ## When a new version comes out
 

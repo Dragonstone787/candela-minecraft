@@ -6,9 +6,8 @@ import java.util.Collection;
 
 /** What the player is like at the moment. */
 final class PlayerLook {
-    // Whole hearts, and called something else, up to 1.5.2.
-    private static final Read HEALTH = Read.of("getHealth", "m_21223_", "func_110143_aJ", "func_70630_aN");
-    private static final Read MAX_HEALTH = Read.of("getMaxHealth", "m_21233_", "func_110138_aP", "func_70667_aM");
+    private static final Read HEALTH = Read.of("getHealth", "m_21223_", "func_110143_aJ");
+    private static final Read MAX_HEALTH = Read.of("getMaxHealth", "m_21233_", "func_110138_aP");
     private static final Read ABSORPTION = Read.of("getAbsorptionAmount", "m_6103_", "func_110139_bj");
     private static final Read HURT_TIME = Read.of("hurtTime", "f_20916_", "field_70737_aN");
     private static final Read ARMOR = Read.of("getArmorValue", "m_21230_", "func_70658_aO");
@@ -24,7 +23,7 @@ final class PlayerLook {
     private static final Read UNDER_WATER = Read.of("isUnderWater", "m_5842_", "func_204231_K");
     /** Up to 1.12.2: whether the eyes are inside a material. */
     private static final Read INSIDE_OF = Read.of("func_70055_a");
-    private static final Read WATER = Read.of("field_151586_h", "field_76244_g");
+    private static final Read WATER = Read.of("field_151586_h");
     private static final Read IN_LAVA = Read.of("isInLava", "m_20077_", "func_180799_ab", "func_70058_J");
     /** Since 1.17. */
     private static final Read FROZEN = Read.of("getPercentFrozen", "m_146889_");

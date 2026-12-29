@@ -68,7 +68,7 @@ public final class GameWatcher {
             return;
         }
         if (pusher == null) {
-            pusher = Pusher.forGame(Candela.LOG);
+            pusher = Pusher.forGame(Candela.LOG::info);
             urgent = true;
         }
         ticks++;

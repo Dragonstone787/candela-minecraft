@@ -12,15 +12,13 @@ import org.lwjgl.opengl.Display;
 import org.lwjgl.opengl.DisplayMode;
 
 /**
- * The game's window from Minecraft 1.6.1 to 1.12.2, which LWJGL 2 makes. Nothing
+ * The game's window up to Minecraft 1.12.2, which LWJGL 2 makes. Nothing
  * lets a mod in before Minecraft switches there, so the game goes into its own
  * fullscreen first and becomes borderless within a tick.
  *
- * <p>Up to 1.7.10 the game leaves fullscreen by itself as soon as another window is
- * active. That would undo the point of borderless, so there the game is told it is
- * in a window for as long as the borderless one is up ({@link #hidden}).
- *
- * <p>Up to 1.5.2 the game sits inside another window and is left alone.
+ * <p>1.7.10 leaves fullscreen by itself as soon as another window is active. That
+ * would undo the point of borderless, so there the game is told it is in a window
+ * for as long as the borderless one is up ({@link #hidden}).
  */
 final class OldWindow {
     /** LWJGL makes a window without a frame while this says {@code true}. */
@@ -41,7 +39,7 @@ final class OldWindow {
     private Rectangle windowed;
 
     void sync(Object minecraft, boolean wanted) {
-        if (!Display.isCreated() || Display.getParent() != null) {
+        if (!Display.isCreated()) {
             return;
         }
         boolean fullscreen = FULLSCREEN.flag(minecraft);
@@ -82,7 +80,7 @@ final class OldWindow {
     private void cover(Object minecraft) throws LWJGLException {
         Rectangle screen = screen();
         System.setProperty(NO_FRAME, "true");
-        // Up to 1.7.10 a resizable window keeps a thin border on Windows.
+        // In 1.7.10 a resizable window keeps a thin border on Windows.
         Display.setResizable(false);
         Display.setFullscreen(false);
         Display.setDisplayMode(new DisplayMode(screen.width, screen.height + Borderless.EXTRA_HEIGHT));

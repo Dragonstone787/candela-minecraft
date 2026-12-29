@@ -23,19 +23,10 @@ def install(name, home):
     home.mkdir(parents=True, exist_ok=True)
     # Old installers fetch the game's server from an address that is gone, unless it's there already.
     shutil.copy(GAME / "versions" / mc / "server.jar", home / f"minecraft_server.{mc}.jar")
-    if mc == "1.5.2":
-        # This Forge looks for the game under a plain name, and for its libraries under their old ones.
-        shutil.copy(GAME / "versions" / mc / "server.jar", home / "minecraft_server.jar")
-        (home / "lib").mkdir(exist_ok=True)
-        shutil.copy(GAME / "fmllibs/deobfuscation_data_1.5.2.zip", home / "lib")
-    java = java_for(mc) if java_for(mc).name not in ("jre7",) else BENCH / "jdk/jre8"
     log = home / "install.log"
     with log.open("wb") as f:
-        subprocess.run([java / "bin/java", "-Djava.awt.headless=true", "-jar", META / "installers" / f"{name}.jar", "--installServer"],
+        subprocess.run([java_for(mc) / "bin/java", "-Djava.awt.headless=true", "-jar", META / "installers" / f"{name}.jar", "--installServer"],
                        cwd=home, stdout=f, stderr=subprocess.STDOUT, timeout=600)
-    for lib in home.glob("libraries/**/*.jar") if mc == "1.5.2" else ():
-        old = {"argo-3.2-small": "argo-small-3.2", "scala-library-2.10.0-custom": "scala-library"}.get(lib.stem, lib.stem)
-        shutil.copy(lib, home / "lib" / f"{old}.jar")
     (home / "eula.txt").write_text("eula=true\n")
     (home / "server.properties").write_text("online-mode=false\nlevel-type=flat\nview-distance=3\n")
     (home / "installed").write_text("")

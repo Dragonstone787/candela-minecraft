@@ -175,7 +175,7 @@ shutil.copy(os.environ["CANDELA_JAR"], run / "game/mods")
     # Without its number, the game takes the settings for ancient ones and resets the keys.
     *([f"version:{data_version()}"] if v >= [1, 13] else []),
     "onboardAccessibility:false", "skipMultiplayerWarning:true", "joinedFirstServer:true", "tutorialStep:none", "narrator:0", "lastServer:127.0.0.1",
-    "pauseOnLostFocus:false", "renderDistance:2" if v >= [1, 7] else "viewDistance:3", "maxFps:30", "soundCategory_master:0.0",
+    "pauseOnLostFocus:false", "renderDistance:2", "maxFps:30", "soundCategory_master:0.0",
     "snooperEnabled:false", *(["fullscreen:true", "guiScale:2"] if FULLSCREEN else []), *(["key_key.fullscreen:key.keyboard.g"] if v >= [1, 13] else []),
     "lang:en_us" if v >= [1, 11] else "lang:en_US", ""]))
 os.environ["XDG_DATA_HOME"] = str(run / "data")
@@ -207,12 +207,6 @@ print(f"    {time.time() - started:5.1f} s  the server is {'up' if server.poll()
 # --- the game
 version = (BENCH / "installed" / name).read_text()
 jvm = ["-Dcandela.borderless.everywhere=true"]
-if v < [1, 6]:
-    # It always plays in ~/.minecraft.
-    (run / "home").mkdir()
-    (run / "home/.minecraft").symlink_to(run / "game")
-    shutil.copytree(GAME / "fmllibs", run / "game/lib")
-    jvm.append(f"-Duser.home={run}/home")
 cmd = command(version, mc, run, jvm)
 (run / "command.txt").write_text("\n".join(cmd))
 client = subprocess.Popen(cmd, cwd=run / "game", stdout=(run / "client.log").open("wb"), stderr=subprocess.STDOUT)
@@ -251,28 +245,24 @@ try:
         shot("world")
         # For looking at something by hand: docker exec into the container meanwhile.
         time.sleep(float(os.environ.get("HOLD", 0)))
-        if [1, 6] <= v < [26]:
+        if v < [26]:
             fullscreen()
         tell("time set 18000")
         check("night", lambda: world("night") and 18000 <= world("time") <= 18600)
-        if v >= [1, 4]:
-            tell("weather thunder")
-            # (Servers up to 1.6.4 only tell the game about the rain.)
-            check("thunderstorm" if v >= [1, 7] else "rain", lambda: world("raining") and world("rain") > 0.9
-                  and (v < [1, 7] or world("thundering") and world("thunder") > 0.5), 20)
-            tell("weather clear")
-        if v >= [1, 6]:
-            tell("experience add Dev 7 levels" if v >= [1, 13] else "xp 7L Dev")
-            check("7 levels", lambda: player("xp_level") == 7)
-            effect("night_vision", 60, 0)
-            effect("strength", 60, 2)
-            check("night vision I and strength III", lambda: docs[-1]["effects"]["night_vision"] == 1 and docs[-1]["effects"]["strength"] == 3
-                  and sum(docs[-1]["effects"].values()) == 4)
-            effect("absorption", 60, 0)
-            check("golden hearts", lambda: player("absorption") == 4)
-            tell("effect clear Dev" if v >= [1, 13] else "effect Dev clear" if v >= [1, 8] else "effect Dev 5 0")
-            effect("poison", 4, 1)
-            check("poison II, which hurts", lambda: docs[-1]["effects"]["poison"] == 2 and docs[-1]["counters"]["damage"] > 0 and player("health") < 20)
+        tell("weather thunder")
+        check("thunderstorm", lambda: world("raining") and world("rain") > 0.9 and world("thundering") and world("thunder") > 0.5, 20)
+        tell("weather clear")
+        tell("experience add Dev 7 levels" if v >= [1, 13] else "xp 7L Dev")
+        check("7 levels", lambda: player("xp_level") == 7)
+        effect("night_vision", 60, 0)
+        effect("strength", 60, 2)
+        check("night vision I and strength III", lambda: docs[-1]["effects"]["night_vision"] == 1 and docs[-1]["effects"]["strength"] == 3
+              and sum(docs[-1]["effects"].values()) == 4)
+        effect("absorption", 60, 0)
+        check("golden hearts", lambda: player("absorption") == 4)
+        tell("effect clear Dev" if v >= [1, 13] else "effect Dev clear" if v >= [1, 8] else "effect Dev 5 0")
+        effect("poison", 4, 1)
+        check("poison II, which hurts", lambda: docs[-1]["effects"]["poison"] == 2 and docs[-1]["counters"]["damage"] > 0 and player("health") < 20)
         if v >= [1, 8]:
             tell(at + "fill ~ ~ ~ ~ ~1 ~ minecraft:water")
             check("under water", lambda: player("in_water") and player("underwater"))
@@ -317,11 +307,10 @@ try:
             tell("effect clear Dev" if v >= [1, 13] else "effect Dev clear")
         if v >= [1, 8]:
             tell("kill Dev")
-        elif v >= [1, 6]:
+        else:
             effect("instant_damage", 1, 6)
-        if v >= [1, 6]:
-            check("dead", lambda: player("dead") and docs[-1]["counters"]["deaths"] == 1 and player("health") == 0 and docs[-1]["in_menu"])
-            shot("dead")
+        check("dead", lambda: player("dead") and docs[-1]["counters"]["deaths"] == 1 and player("health") == 0 and docs[-1]["in_menu"])
+        shot("dead")
         lines = (run / "documents.jsonl").read_text().splitlines()
         world_docs = [json.loads(x) for x in lines if '"in_world":true' in x]
         results["documents"] = len(world_docs)

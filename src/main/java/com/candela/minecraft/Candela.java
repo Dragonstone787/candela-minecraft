@@ -3,6 +3,8 @@ package com.candela.minecraft;
 import com.candela.minecraft.game.Game;
 import com.candela.minecraft.game.GameWatcher;
 import com.candela.minecraft.window.Borderless;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * Candela for Minecraft: sends the game's state to Candela on this PC (see
@@ -16,7 +18,7 @@ public final class Candela {
     public static final String NAME = "Candela";
     /** Also in gradle.properties; a test keeps the two alike. */
     public static final String VERSION = "0.2.0";
-    public static final Log LOG = new Log(NAME);
+    public static final Logger LOG = LogManager.getLogger(NAME);
 
     /** After this many failed ticks something is really wrong, and trying on helps nobody. */
     private static final int MOST_FAILURES = 20;

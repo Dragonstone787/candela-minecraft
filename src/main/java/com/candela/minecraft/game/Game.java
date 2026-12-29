@@ -8,8 +8,7 @@ public final class Game {
     private static final Read GAME_MODE = Read.of("gameMode", "f_91072_", "field_71442_b");
     private static final Read SCREEN = Read.of("screen", "f_91080_", "field_71462_r");
     private static final Read GUI = Read.of("gui");
-    // A method since 1.7.2, a field before.
-    private static final Read PAUSED = Read.of("isPaused", "m_91104_", "func_147113_T", "field_71445_n");
+    private static final Read PAUSED = Read.of("isPaused", "m_91104_", "func_147113_T");
 
     private static final Class<?> MINECRAFT = type();
 

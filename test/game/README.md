@@ -6,7 +6,7 @@ server on the same machine. The server's console brings the player into about tw
 poison, lava, powder snow, the Nether, a totem, death and so on. Fullscreen is tried too, and that another window can
 be active meanwhile.
 
-A version takes 20 to 60 seconds, and all 89 about 25 minutes with three at once. You need Linux, Docker, Python 3, curl
+A version takes 20 to 60 seconds, and all 83 about 25 minutes with three at once. You need Linux, Docker, Python 3, curl
 and about 15 GB. The tests start a Minecraft server and accept [Minecraft's EULA](https://aka.ms/MinecraftEULA) for it,
 so only run them if you agree to it.
 

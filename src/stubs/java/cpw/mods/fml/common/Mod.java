@@ -5,7 +5,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/** Forge 1.5.2 to 1.7.10. */
+/** Forge 1.7.10. */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
 public @interface Mod {
@@ -15,6 +15,5 @@ public @interface Mod {
 
     String version() default "";
 
-    /** Since 1.7.2. */
     String acceptableRemoteVersions() default "";
 }

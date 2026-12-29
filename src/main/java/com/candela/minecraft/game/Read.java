@@ -28,7 +28,7 @@ public final class Read {
     private final String[] names;
 
     /** What was found for each class asked about. */
-    private final ConcurrentMap<Class<?>, Found> found = new ConcurrentHashMap<Class<?>, Found>();
+    private final ConcurrentMap<Class<?>, Found> found = new ConcurrentHashMap<>();
 
     private Read(String[] names) {
         this.names = names;

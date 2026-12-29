@@ -29,9 +29,9 @@ def flat(args):
 
 
 def through_menu(mc):
-    """1.5.2 can't join a server at the start, 1.14.2 often misses the ground then, and Forge for 1.15 and 1.15.1 joins
-    again and again."""
-    return key(mc) < [1, 6] or key(mc) in ([1, 14, 2], [1, 15], [1, 15, 1])
+    """1.14.2 often misses the ground when it joins a server at the start, and Forge for 1.15 and 1.15.1 joins again and
+    again."""
+    return key(mc) in ([1, 14, 2], [1, 15], [1, 15, 1])
 
 
 def command(version, mc, run, extra_jvm=()):
@@ -59,15 +59,7 @@ def command(version, mc, run, extra_jvm=()):
             paths.append(path)
     main = GAME / "versions" / version / f"{version}.jar"
     if not main.exists():
-        vanilla = GAME / "versions" / mc / f"{mc}.jar"
-        if key(mc) >= [1, 6]:
-            os.link(vanilla, main)
-        else:
-            # Forge changes the classes, so Mojang's signature has to go (its installer does that too).
-            with zipfile.ZipFile(vanilla) as old, zipfile.ZipFile(main, "w") as new:
-                for n in old.namelist():
-                    if not n.startswith("META-INF/"):
-                        new.writestr(n, old.read(n))
+        os.link(GAME / "versions" / mc / f"{mc}.jar", main)
     paths.append(main)
     values = {
         "auth_player_name": "Dev", "version_name": version, "game_directory": run / "game", "assets_root": GAME / "assets",
@@ -87,7 +79,7 @@ def command(version, mc, run, extra_jvm=()):
     v = key(mc)
     if v >= [1, 20]:
         game += ["--quickPlayMultiplayer", "127.0.0.1:25565"]
-    elif v >= [1, 6] and not through_menu(mc):
+    elif not through_menu(mc):
         game += ["--server", "127.0.0.1", "--port", "25565"]
     java = java_for(mc) / "bin/java"
     # An early Forge for 1.20.3 looks for it beside the game otherwise.
