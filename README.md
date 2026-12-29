@@ -61,7 +61,8 @@ borderless_fullscreen = true
 send_game_state = true
 ```
 
-With NeoForge for Minecraft 1.21 and later you can also change them in the game, under **Mods › Candela › Config**.
+With NeoForge for Minecraft 1.21 and later you can also change them in the game. Open the list of mods (**Mods**, or the
+button with the fox in newer versions), choose **Candela** and click **Config**.
 
 With `borderless_fullscreen`, fullscreen is a window without a frame that covers the monitor the game is on. In
 Minecraft's own fullscreen, Candela can't see the picture, and the screen goes black for a moment when you switch
