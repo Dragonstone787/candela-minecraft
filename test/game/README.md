@@ -1,19 +1,19 @@
 # Playing every version
 
-These scripts install Minecraft with Forge and NeoForge, start the real game with the mod and check what the mod tells
-Candela. Each version plays in a container of its own, with a virtual screen, a stand-in for Candela and a vanilla
-server on the same machine. The server's console brings the player into about twenty situations: night, a thunderstorm,
-poison, lava, powder snow, the Nether, a totem, death and so on. Fullscreen is tried too, and that another window can
-be active meanwhile.
+These scripts install Minecraft with Forge, NeoForge, Fabric and Quilt, start the real game with the mod and check what
+the mod tells Candela. Each version plays in a container of its own, with a virtual screen, a stand-in for Candela and a
+vanilla server on the same machine. The server's console brings the player into about twenty situations: night, a
+thunderstorm, poison, lava, powder snow, the Nether, a totem, death and so on. Fullscreen is tried too, and that another
+window can be active meanwhile.
 
-A version takes 20 to 60 seconds, and all 83 about 25 minutes with three at once. You need Linux, Docker, Python 3, curl
-and about 15 GB. The tests start a Minecraft server and accept [Minecraft's EULA](https://aka.ms/MinecraftEULA) for it,
-so only run them if you agree to it.
+A version takes 20 to 60 seconds, and all 177 about 50 minutes with three at once. You need Linux, Docker, Python 3,
+curl and about 20 GB. The tests start a Minecraft server and accept [Minecraft's EULA](https://aka.ms/MinecraftEULA) for
+it, so only run them if you agree to it.
 
 ```sh
 export CANDELA_BENCH=~/candela-bench                # where everything is kept
 docker build -t candela-minecraft-test test/game
-python3 test/game/install.py all                    # or: forge, neoforge, forge-1.20.1 ...
+python3 test/game/install.py all                    # or: forge, neoforge, fabric, quilt, forge-1.20.1 ...
 ./gradlew jar
 python3 test/game/play.py all                       # or some of them, as above; JOBS=5 plays five at once
 ```

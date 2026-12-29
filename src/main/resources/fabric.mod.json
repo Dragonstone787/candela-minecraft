@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "candela",
+  "version": "${version}",
+  "name": "Candela",
+  "description": "Sends your game's state (health, hunger, air, experience, effects, dimension, weather, damage and deaths) to Candela on this PC, which turns it into RGB lighting. On Windows it also makes fullscreen borderless, so Candela can keep following the screen.",
+  "authors": ["Candela"],
+  "contact": {"homepage": "https://candelapc.com"},
+  "license": "Apache-2.0",
+  "environment": "client",
+  "entrypoints": {"client": ["com.candela.minecraft.loader.FabricMod"]},
+  "mixins": ["candela.mixins.json", "candela.fabric.mixins.json"]
+}

@@ -14,11 +14,13 @@ import java.util.concurrent.ConcurrentMap;
  * version of the game uses.
  *
  * <p>Minecraft's own names were hidden from mods for years, so the same method
- * goes by up to three names while the game runs: a number from Forge's old list
- * up to Minecraft 1.16.5 ({@code func_110143_aJ}), one from the new list from
+ * goes by several names while the game runs. With Forge it's a number from an old
+ * list up to Minecraft 1.16.5 ({@code func_110143_aJ}), one from a newer list from
  * 1.17 to 1.20.4 ({@code m_21223_}), and Mojang's own from 1.20.5 on
- * ({@code getHealth}). A {@code Read} lists them all, and the first one the
- * object has is used. That's how one jar runs on every version.
+ * ({@code getHealth}). Fabric has a list of its own up to 1.21.11
+ * ({@code method_6032}) and Mojang's names from 26.1 on. A {@code Read} lists them
+ * all, and the first one the object has is used. That's how one jar runs on every
+ * version.
  *
  * <p>Something a version doesn't have reads as {@code null}, 0 or {@code false}:
  * freezing in 1.12, say. Nothing here throws, so a game update that renames

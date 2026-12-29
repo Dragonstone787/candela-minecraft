@@ -15,15 +15,16 @@ There is one jar for all of them:
 
 - **Forge** for Minecraft 1.7.10 to 26.4.1
 - **NeoForge** for Minecraft 1.20.1 to 26.4.1
+- **Fabric** for Minecraft 1.14 to 26.4.1. You don't need Fabric API.
+- **Quilt** for Minecraft 1.14.4 to 26.3
 
-That's all 83 versions in that range that the two loaders have an installer for, and the mod was played on each of them
-with the newest Forge or NeoForge for that version. A later version of Minecraft will probably work too. If something
-in it was renamed, the light for that is missing, but the game runs.
-
-Fabric and Quilt aren't supported.
+The mod was played on every release in these ranges that the loaders support, 177 in all, each with the newest version
+of the loader. A later version of Minecraft will probably work too. If something in it was renamed, the light for that
+is missing, but the game runs.
 
 A few things depend on the version of Minecraft:
 
+- Quilt 0.30.2 can't join a server in 1.17 to 1.18.1, with or without this mod. Fabric can.
 - Totems of undying came with 1.11 and freezing in powder snow with 1.17.
 - The mod makes fullscreen borderless up to 1.21.11. From 26.1 on Minecraft does that itself, unless you turn on
   **Exclusive Fullscreen** in Video Settings.
@@ -115,7 +116,7 @@ Sending has a thread of its own and only the newest message waits, so the game n
 ## Licence
 
 The mod has the same licence as Candela, the Apache License 2.0 ([LICENSE](LICENSE)). The jar contains the licence and
-the notice, and no code from other projects. Minecraft, Forge and NeoForge aren't part of it. The Gradle wrapper in this
+the notice, and no code from other projects. Minecraft and the mod loaders aren't part of it. The Gradle wrapper in this
 repository (`gradlew`, `gradlew.bat` and `gradle/wrapper`) comes from Gradle, also under the Apache License 2.0.
 
-Candela is an independent project. It isn't made or approved by Mojang, Microsoft or the makers of Forge and NeoForge.
+Candela is an independent project. It isn't made or approved by Mojang, Microsoft or the makers of the mod loaders.

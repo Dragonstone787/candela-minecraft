@@ -60,6 +60,12 @@ public final class Settings {
                 continue;
             }
         }
+        try {
+            Class<?> type = Class.forName("net.fabricmc.loader.api.FabricLoader");
+            return ((Path) type.getMethod("getConfigDir").invoke(type.getMethod("getInstance").invoke(null))).toFile();
+        } catch (ReflectiveOperationException | LinkageError e) {
+            // Not Fabric, or one so old that it only knows the game's folder.
+        }
         for (String loader : new String[] {"net.minecraftforge.fml.common.Loader", "cpw.mods.fml.common.Loader"}) {
             try {
                 Class<?> type = Class.forName(loader);

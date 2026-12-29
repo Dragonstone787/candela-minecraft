@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Plays installed versions with the mod, each in a container of its own.
 
-    play.py forge-1.20.1 neoforge-1.21.1 ...     or: play.py all | forge | neoforge
+    play.py forge-1.20.1 fabric-1.21.1 ...     or: play.py all | forge | neoforge | fabric | quilt
 
 $CANDELA_JAR is the jar (build/libs' newest without it), $JOBS how many run at once.
 """
@@ -34,7 +34,7 @@ def play(name):
 
 if __name__ == "__main__":
     known = sorted((p.name for p in (BENCH / "installed").iterdir()), key=lambda n: (n.split("-")[0], key(n)))
-    names = [n for a in sys.argv[1:] for n in ([k for k in known if a == "all" or k.startswith(a + "-")] if a in ("all", "forge", "neoforge") else [a])]
+    names = [n for a in sys.argv[1:] for n in ([a] if "-" in a else [k for k in known if a in ("all", k.split("-")[0])])]
     JAR.parent.mkdir(parents=True)
     shutil.copy(BUILT, JAR)
     bad = 0

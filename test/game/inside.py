@@ -107,7 +107,7 @@ def framed_as(before):
 def press_fullscreen():
     # From 1.13 to 1.16 the window library doesn't get this screen's F11, so it's G there. The first Forge for 1.15
     # ignores other keys in the options, and gets F11 by the key's number.
-    k = "95" if v == [1, 15] else "F11" if v < [1, 13] else "g"
+    k = "95" if loader == "forge" and v == [1, 15] else "F11" if v < [1, 13] else "g"
     subprocess.run(["xdotool", "keydown", k, "sleep", "0.15", "keyup", k])
 
 
@@ -125,8 +125,8 @@ def fullscreen(already=False):
         check("back to a window", lambda: framed_as(before), 6)
         return
     over = [0, 0, 1280, 721]
-    # From 1.13 to 1.15.1 the frame stays here (on Linux), out of sight around the screen.
-    framed = [1, 13] <= v < [1, 15, 2]
+    # With Forge from 1.13 to 1.15.1 the frame stays here (on Linux), out of sight around the screen.
+    framed = loader == "forge" and [1, 13] <= v < [1, 15, 2]
     check("borderless fullscreen", lambda: window() == (over, framed), 6)
     shot("fullscreen")
     print("    ", before, "->", window(), flush=True)
@@ -207,7 +207,7 @@ print(f"    {time.time() - started:5.1f} s  the server is {'up' if server.poll()
 # --- the game
 version = (BENCH / "installed" / name).read_text()
 jvm = ["-Dcandela.borderless.everywhere=true"]
-cmd = command(version, mc, run, jvm)
+cmd = command(name, version, run, jvm)
 (run / "command.txt").write_text("\n".join(cmd))
 client = subprocess.Popen(cmd, cwd=run / "game", stdout=(run / "client.log").open("wb"), stderr=subprocess.STDOUT)
 try:
@@ -217,9 +217,13 @@ try:
     # (Old versions can be in the world before the first document.)
     if docs and not docs[0]["in_world"]:
         check("in the menu", lambda: any(d["in_menu"] and not d["in_world"] for d in docs), 5)
-    if through_menu(mc):
+    if through_menu(name):
         import menu
-        menu.join(window())
+        # On a busy computer the loading screen is still there at first, and takes the clicks.
+        for _ in range(8):
+            menu.join(window())
+            if until("the world", lambda: docs[-1]["in_world"], 8) or client.poll() is not None:
+                break
     if check("joins a world", lambda: docs[-1]["in_world"], 40) and FULLSCREEN:
         time.sleep(3)
         fullscreen(already=True)
@@ -282,14 +286,16 @@ try:
             tell("gamemode creative Dev")
         if v >= [1, 14]:
             for where, short in (("the_nether", "nether"), ("the_end", "end")):
+                # It's midnight, but neither has a night. The time comes a moment after the dimension.
                 tell(f"execute in minecraft:{where} run tp Dev 0 100 0")
-                check(short, lambda: world(short) and world("dimension") == f"minecraft:{where}" and not world("overworld") and not world("night")
-                      and not world("raining") and world("biome").startswith("minecraft:") and docs[-1]["player"]["health"] > 0, 25)
+                check(short, lambda: world(short) and world("dimension") == f"minecraft:{where}" and not world("overworld")
+                      and 18000 <= world("time") <= 18600 and not world("night") and not world("raining") and world("biome").startswith("minecraft:") and docs[-1]["player"]["health"] > 0, 25)
             tell("execute in minecraft:overworld run tp Dev 0 -58 0" if v >= [1, 18] else "execute in minecraft:overworld run tp Dev 0 6 0")
             check("back in the overworld", lambda: world("overworld"), 25)
         elif v >= [1, 8]:
             tell("execute at Dev run setblock ~ ~ ~ minecraft:nether_portal" if v >= [1, 13] else "execute Dev ~ ~ ~ setblock ~ ~ ~ minecraft:portal")
-            check("nether", lambda: world("nether") and world("dimension") == "minecraft:the_nether" and not world("raining") and docs[-1]["detail"] in ("The Nether, Hell", "The Nether"), 30)
+            check("nether", lambda: world("nether") and world("dimension") == "minecraft:the_nether" and 18000 <= world("time") <= 18600
+                  and not world("night") and not world("raining") and docs[-1]["detail"] in ("The Nether, Hell", "The Nether"), 30)
         tell("gamemode survival Dev" if v >= [1, 13] else "gamemode 0 Dev")
         until("survival again", lambda: player("game_mode") == "survival", 5)
         if v >= [1, 11]:

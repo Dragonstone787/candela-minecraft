@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Installs Minecraft with Forge or NeoForge the way a launcher does, for the test bench.
+"""Installs Minecraft with Forge, NeoForge, Fabric or Quilt the way a launcher does, for the test bench.
 
-    install.py forge-1.20.1 neoforge-1.21.1 ...     or: install.py all | forge | neoforge
+    install.py forge-1.20.1 fabric-1.21.1 ...     or: install.py all | forge | neoforge | fabric | quilt
 
 Everything goes into $CANDELA_BENCH: Java, the lists of versions, and Minecraft's folder (game). Sounds are left out.
 """
@@ -21,6 +21,8 @@ GAME, META, LIBS = BENCH / "game", BENCH / "meta", BENCH / "game/libraries"
 MOJANG = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
 FORGE = "https://maven.minecraftforge.net/net/minecraftforge/forge"
 NEOFORGE = "https://maven.neoforged.net/releases/net/neoforged"
+# These two have no installer worth the name: the version's profile comes ready from a server.
+PROFILES = {"fabric": "https://meta.fabricmc.net/v2/versions", "quilt": "https://meta.quiltmc.org/v3/versions"}
 MAVENS = ["https://libraries.minecraft.net/", "https://maven.minecraftforge.net/",
           "https://maven.neoforged.net/releases/", "https://repo1.maven.org/maven2/"]
 
@@ -72,12 +74,18 @@ def fetch_maven(url, path, checksums=()):
 
 
 def versions():
-    """{"forge-1.20.1": installer address, ...}: the newest build for each Minecraft version that has an installer."""
+    """{"forge-1.20.1": installer address, ...}: the newest build for each Minecraft version that has an installer.
+
+    For Fabric and Quilt it's the address of the profile."""
     META.mkdir(parents=True, exist_ok=True)
     fetch(MOJANG, META / "mojang.json")
     fetch(f"{FORGE}/maven-metadata.xml", META / "forge.xml")
     fetch(f"{NEOFORGE}/neoforge/maven-metadata.xml", META / "neo.xml")
     fetch(f"{NEOFORGE}/forge/maven-metadata.xml", META / "neo1201.xml")
+    for loader, url in PROFILES.items():
+        fetch(f"{url}/game", META / f"{loader}-games.json")
+        fetch(f"{url}/loader", META / f"{loader}-loaders.json")
+        fetch(f"{url}/intermediary", META / f"{loader}-names.json")
     known = {v["id"] for v in json.loads((META / "mojang.json").read_text())["versions"]}
     read = lambda name: re.findall(r"<version>([^<]+)", (META / name).read_text())
     newest = {}
@@ -96,6 +104,15 @@ def versions():
         mc = f"1.{n[0]}.{n[1]}" if n[0] < 26 else f"{n[0]}.{n[1]}.{n[2]}"
         newest.setdefault(f"neoforge-{mc.removesuffix('.0')}", []).append(
             (key(v), f"{NEOFORGE}/neoforge/{v}/neoforge-{v}-installer.jar"))
+    for loader, url in PROFILES.items():
+        builds = [b["version"] for b in json.loads((META / f"{loader}-loaders.json").read_text())]
+        build = max((b for b in builds if "-" not in b), key=key)
+        # Quilt lists new versions of the game before it can start them. Then it has neither names nor a profile.
+        ready = {n["version"] for n in json.loads((META / f"{loader}-names.json").read_text())}
+        for g in json.loads((META / f"{loader}-games.json").read_text()):
+            profile = f"{url}/loader/{g['version']}/{build}/profile/json"
+            if g["stable"] and g["version"] in known and (g["version"] in ready or curl(profile).returncode == 0):
+                newest[f"{loader}-{g['version']}"] = [(key(build), profile)]
     return {k: max(v)[1] for k, v in sorted(newest.items(), key=lambda kv: (kv[0].split("-")[0], key(kv[0])))}
 
 
@@ -130,8 +147,12 @@ def library(lib):
         path = d["path"] if d else maven_path(lib["name"])
         if d and d["url"]:
             assert fetch(d["url"], LIBS / path, d["sha1"]), d["url"]
-        elif not any(fetch_maven(m + path, LIBS / path, lib.get("checksums")) for m in [lib.get("url", MAVENS[0]).rstrip("/") + "/", *MAVENS]):
-            raise FileNotFoundError(f"no server has {lib['name']} with a checksum")
+        else:
+            # Old Forge has a list of checksums, Fabric one of each kind, and for the rest the server is asked.
+            checksums = lib.get("checksums") or [lib[k] for k in ("sha1",) if k in lib]
+            servers = [lib.get("url", MAVENS[0]).rstrip("/") + "/", *MAVENS]
+            if not any(fetch_maven(m + path, LIBS / path, checksums) for m in servers):
+                raise FileNotFoundError(f"no server has {lib['name']} with a checksum")
         out.append((LIBS / path, False))
     return out
 
@@ -167,6 +188,15 @@ def install(name, url):
     if done.exists():
         return done.read_text()
     vanilla(mc)
+    if loader in PROFILES:
+        info = json.loads(curl(url).stdout)
+        folder = GAME / "versions" / info["id"]
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / f"{info['id']}.json").write_text(json.dumps(info))
+        libraries(info["libraries"])
+        done.parent.mkdir(exist_ok=True)
+        done.write_text(info["id"])
+        return info["id"]
     jar = META / "installers" / f"{name}.jar"
     assert fetch_maven(url, jar), url
     z = zipfile.ZipFile(jar)
@@ -230,8 +260,7 @@ if __name__ == "__main__":
     with cf.ThreadPoolExecutor(6) as ex:
         list(ex.map(java, JAVAS))
     known = versions()
-    names = [n for a in sys.argv[1:] for n in (known if a == "all" else [k for k in known if k.startswith("forge-")] if a == "forge"
-             else [k for k in known if k.startswith("neoforge-")] if a == "neoforge" else [a])]
+    names = [n for a in sys.argv[1:] for n in ([a] if "-" in a else [k for k in known if a in ("all", k.split("-")[0])])]
     GAME.mkdir(parents=True, exist_ok=True)
     (GAME / "launcher_profiles.json").exists() or (GAME / "launcher_profiles.json").write_text('{"profiles":{}}')
     bad = 0

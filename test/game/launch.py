@@ -28,13 +28,16 @@ def flat(args):
             yield from [a["value"]] if isinstance(a["value"], str) else a["value"]
 
 
-def through_menu(mc):
-    """1.14.2 often misses the ground when it joins a server at the start, and Forge for 1.15 and 1.15.1 joins again and
-    again."""
-    return key(mc) in ([1, 14, 2], [1, 15], [1, 15, 1])
+def through_menu(name):
+    """Told to join a server at the start, the game does so before it has loaded its blocks. With Fabric and Quilt it
+    crashes then, 1.14.2 with Forge often misses the ground, and Forge for 1.15 and 1.15.1 joins again and again. From
+    1.20 on the game waits."""
+    loader, mc = name.split("-", 1)
+    return key(mc) < [1, 20] if loader in ("fabric", "quilt") else key(mc) in ([1, 14, 2], [1, 15], [1, 15, 1])
 
 
-def command(version, mc, run, extra_jvm=()):
+def command(name, version, run, extra_jvm=()):
+    mc = name.split("-", 1)[1]
     info, chain = merged(version)
     natives = run / "natives"
     natives.mkdir(parents=True, exist_ok=True)
@@ -54,6 +57,10 @@ def command(version, mc, run, extra_jvm=()):
         if (group, artifact, *cls) in seen:
             continue
         seen.add((group, artifact, *cls))
+        if artifact == "patchy" and name.startswith("quilt-") and [1, 17] <= key(mc) < [1, 18, 2]:
+            # Mojang's list of blocked servers. Quilt 0.30.2 loads it twice in these versions, and then the game can't
+            # join any server, without mods either.
+            continue
         path = LIBS / maven_path(lib["name"])
         if path.exists():
             paths.append(path)
@@ -79,7 +86,7 @@ def command(version, mc, run, extra_jvm=()):
     v = key(mc)
     if v >= [1, 20]:
         game += ["--quickPlayMultiplayer", "127.0.0.1:25565"]
-    elif not through_menu(mc):
+    elif not through_menu(name):
         game += ["--server", "127.0.0.1", "--port", "25565"]
     java = java_for(mc) / "bin/java"
     # An early Forge for 1.20.3 looks for it beside the game otherwise.

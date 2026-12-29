@@ -10,7 +10,7 @@ import org.apache.logging.log4j.Logger;
  * Candela for Minecraft: sends the game's state to Candela on this PC (see
  * {@link GameWatcher}) and makes fullscreen borderless (see {@link Borderless}).
  *
- * <p>The classes in {@code loader} are where Forge and NeoForge start the mod.
+ * <p>The classes in {@code loader} are where Forge, NeoForge and Fabric start the mod.
  * Each finds out how its loader announces a tick and calls {@link #tick}.
  */
 public final class Candela {

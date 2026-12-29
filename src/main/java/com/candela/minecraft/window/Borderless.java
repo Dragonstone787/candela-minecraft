@@ -29,8 +29,9 @@ public final class Borderless {
     private static final boolean WINDOWS = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).startsWith("windows");
 
     // The window is an object of its own since 1.13, a method's since 1.15.
-    private static final Read WINDOW = Read.of("getWindow", "m_91268_", "func_228018_at_", "field_195558_d");
-    private static final Read OPTIONS = Read.of("options", "f_91066_", "field_71474_y");
+    private static final Read WINDOW = Read.of("getWindow", "m_91268_", "func_228018_at_", "field_195558_d",
+            "method_22683", "field_1704");
+    private static final Read OPTIONS = Read.of("options", "f_91066_", "field_71474_y", "field_1690");
     private static final Read OWN_BORDERLESS = Read.of("exclusiveFullscreen");
 
     private static Boolean applies;
@@ -58,8 +59,8 @@ public final class Borderless {
 
     /**
      * Each client tick: switches to the other kind of fullscreen when the setting
-     * changed, and does the whole switch on versions the mixin doesn't reach (up to
-     * 1.15.1 there are none).
+     * changed, and does the whole switch on versions the mixin doesn't reach (Forge
+     * has none up to 1.15.1).
      */
     public static void sync(Object minecraft) {
         if (broken || !(WINDOWS || EVERYWHERE)) {

@@ -6,32 +6,34 @@ import java.util.Collection;
 
 /** What the player is like at the moment. */
 final class PlayerLook {
-    private static final Read HEALTH = Read.of("getHealth", "m_21223_", "func_110143_aJ");
-    private static final Read MAX_HEALTH = Read.of("getMaxHealth", "m_21233_", "func_110138_aP");
-    private static final Read ABSORPTION = Read.of("getAbsorptionAmount", "m_6103_", "func_110139_bj");
-    private static final Read HURT_TIME = Read.of("hurtTime", "f_20916_", "field_70737_aN");
-    private static final Read ARMOR = Read.of("getArmorValue", "m_21230_", "func_70658_aO");
-    private static final Read XP_LEVEL = Read.of("experienceLevel", "f_36078_", "field_71068_ca");
-    private static final Read XP_PROGRESS = Read.of("experienceProgress", "f_36080_", "field_71106_cc");
-    private static final Read FOOD = Read.of("getFoodData", "m_36324_", "func_71024_bL");
-    private static final Read FOOD_LEVEL = Read.of("getFoodLevel", "m_38702_", "func_75116_a");
-    private static final Read SATURATION = Read.of("getSaturationLevel", "m_38722_", "func_75115_e");
-    private static final Read AIR = Read.of("getAirSupply", "m_20146_", "func_70086_ai");
-    private static final Read MAX_AIR = Read.of("getMaxAirSupply", "m_6062_", "func_205010_bg");
-    private static final Read ON_FIRE = Read.of("isOnFire", "m_6060_", "func_70027_ad");
-    private static final Read IN_WATER = Read.of("isInWater", "m_20069_", "func_70090_H");
-    private static final Read UNDER_WATER = Read.of("isUnderWater", "m_5842_", "func_204231_K");
+    private static final Read HEALTH = Read.of("getHealth", "m_21223_", "func_110143_aJ", "method_6032");
+    private static final Read MAX_HEALTH = Read.of("getMaxHealth", "m_21233_", "func_110138_aP", "method_6063");
+    private static final Read ABSORPTION = Read.of("getAbsorptionAmount", "m_6103_", "func_110139_bj", "method_6067");
+    private static final Read HURT_TIME = Read.of("hurtTime", "f_20916_", "field_70737_aN", "field_6235");
+    private static final Read ARMOR = Read.of("getArmorValue", "m_21230_", "func_70658_aO", "method_6096");
+    private static final Read XP_LEVEL = Read.of("experienceLevel", "f_36078_", "field_71068_ca", "field_7520");
+    private static final Read XP_PROGRESS = Read.of("experienceProgress", "f_36080_", "field_71106_cc", "field_7510");
+    private static final Read FOOD = Read.of("getFoodData", "m_36324_", "func_71024_bL", "method_7344");
+    private static final Read FOOD_LEVEL = Read.of("getFoodLevel", "m_38702_", "func_75116_a", "method_7586");
+    private static final Read SATURATION = Read.of("getSaturationLevel", "m_38722_", "func_75115_e", "method_7589");
+    private static final Read AIR = Read.of("getAirSupply", "m_20146_", "func_70086_ai", "method_5669");
+    private static final Read MAX_AIR = Read.of("getMaxAirSupply", "m_6062_", "func_205010_bg", "method_5748");
+    private static final Read ON_FIRE = Read.of("isOnFire", "m_6060_", "func_70027_ad", "method_5809");
+    private static final Read IN_WATER = Read.of("isInWater", "m_20069_", "func_70090_H", "method_5799");
+    private static final Read UNDER_WATER = Read.of("isUnderWater", "m_5842_", "func_204231_K", "method_5869");
     /** Up to 1.12.2: whether the eyes are inside a material. */
     private static final Read INSIDE_OF = Read.of("func_70055_a");
     private static final Read WATER = Read.of("field_151586_h");
-    private static final Read IN_LAVA = Read.of("isInLava", "m_20077_", "func_180799_ab", "func_70058_J");
+    private static final Read IN_LAVA = Read.of("isInLava", "m_20077_", "func_180799_ab", "func_70058_J",
+            "method_5771");
     /** Since 1.17. */
-    private static final Read FROZEN = Read.of("getPercentFrozen", "m_146889_");
-    private static final Read EFFECTS = Read.of("getActiveEffects", "m_21220_", "func_70651_bq");
-    private static final Read EFFECT_NAME = Read.of("getDescriptionId", "m_19576_", "func_76453_d");
-    private static final Read AMPLIFIER = Read.of("getAmplifier", "m_19564_", "func_76458_c");
-    private static final Read PLAYER_MODE = Read.of("getPlayerMode", "m_105295_", "func_178889_l", "field_78779_k");
-    private static final Read MODE_NAME = Read.of("getName", "m_46405_", "func_77149_b");
+    private static final Read FROZEN = Read.of("getPercentFrozen", "m_146889_", "method_32313");
+    private static final Read EFFECTS = Read.of("getActiveEffects", "m_21220_", "func_70651_bq", "method_6026");
+    private static final Read EFFECT_NAME = Read.of("getDescriptionId", "m_19576_", "func_76453_d", "method_5586");
+    private static final Read AMPLIFIER = Read.of("getAmplifier", "m_19564_", "func_76458_c", "method_5578");
+    private static final Read PLAYER_MODE = Read.of("getPlayerMode", "m_105295_", "func_178889_l", "field_78779_k",
+            "method_2920");
+    private static final Read MODE_NAME = Read.of("getName", "m_46405_", "func_77149_b", "method_8381");
 
     private PlayerLook() {
     }

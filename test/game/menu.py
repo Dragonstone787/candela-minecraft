@@ -5,6 +5,8 @@ import time
 
 def join(window):
     time.sleep(3)  # The loading screen fades out first.
+    # Back to the first menu, if an earlier try got stuck on the way.
+    subprocess.run(["xdotool", "key", "--delay", "300", "Escape", "Escape"])
     (x, y, width, height), _ = window
     # The menus are drawn at twice their size, in points from the window's corner.
     middle, down = width // 4, height // 2

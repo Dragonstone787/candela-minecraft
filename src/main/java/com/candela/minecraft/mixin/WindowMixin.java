@@ -15,9 +15,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * {@link com.candela.minecraft.game.Read}.
  */
 @Pseudo
-@Mixin(targets = {"com.mojang.blaze3d.platform.Window", "net.minecraft.client.MainWindow"}, remap = false)
+@Mixin(targets = {"com.mojang.blaze3d.platform.Window", "net.minecraft.client.MainWindow", "net.minecraft.class_1041"},
+        remap = false)
 public abstract class WindowMixin {
-    @Inject(method = {"setMode", "m_85453_", "func_198108_y"}, at = @At("HEAD"), cancellable = true, remap = false, require = 0)
+    @Inject(method = {"setMode", "m_85453_", "func_198108_y", "method_4479"}, at = @At("HEAD"), cancellable = true,
+            remap = false, require = 0)
     private void candela$setMode(CallbackInfo ci) {
         if (Borderless.takesOver(this)) {
             ci.cancel();

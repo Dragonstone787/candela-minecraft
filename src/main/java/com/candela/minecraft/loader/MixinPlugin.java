@@ -10,13 +10,13 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import org.spongepowered.asm.service.MixinService;
 
 /**
- * Points the mod's mixin at the one of its classes this version of the game has, so none is reported missing in the log.
- * Since 26.1 the game's fullscreen is borderless by itself, and the mixin stays out of it.
+ * Points the mod's mixins at the one of their classes this version of the game has, so none is reported missing in the
+ * log. Since 26.1 the game's fullscreen is borderless by itself, and the window's mixin stays out of it.
  */
 public final class MixinPlugin implements IMixinConfigPlugin {
     @Override
     public boolean shouldApplyMixin(String target, String mixin) {
-        return find(target.replace('/', '.')) != null && !ownBorderless();
+        return find(target.replace('/', '.')) != null && !(mixin.endsWith(".WindowMixin") && ownBorderless());
     }
 
     private static boolean ownBorderless() {

@@ -7,20 +7,24 @@ import org.lwjgl.glfw.GLFWVidMode;
 
 /** The game's window from Minecraft 1.13 on, which GLFW makes. */
 final class GlfwWindow {
-    private static final Read HANDLE = Read.of("handle", "window", "f_85349_", "field_198119_f");
-    private static final Read FULLSCREEN = Read.of("fullscreen", "f_85355_", "field_198125_l");
+    private static final Read HANDLE = Read.of("handle", "window", "f_85349_", "field_198119_f", "field_5187");
+    private static final Read FULLSCREEN = Read.of("fullscreen", "f_85355_", "field_198125_l", "field_5191");
     /** Switches between windowed and fullscreen, by what {@code fullscreen} says. */
-    private static final Read SET_MODE = Read.of("setMode", "m_85453_", "func_198108_y");
-    private static final Read RESIZE = Read.of("resizeDisplay", "m_5741_", "func_213226_a");
+    private static final Read SET_MODE = Read.of("setMode", "m_85453_", "func_198108_y", "method_4479");
+    private static final Read RESIZE = Read.of("resizeDisplay", "m_5741_", "func_213226_a", "method_15993");
     /** Where the window is: x, y, width, height. */
     private static final Read[] PLACE = {
-            Read.of("x", "f_85357_", "field_198127_n"), Read.of("y", "f_85358_", "field_198128_o"),
-            Read.of("width", "f_85359_", "field_198129_p"), Read.of("height", "f_85360_", "field_198130_q"),
+            Read.of("x", "f_85357_", "field_198127_n", "field_5183"),
+            Read.of("y", "f_85358_", "field_198128_o", "field_5198"),
+            Read.of("width", "f_85359_", "field_198129_p", "field_5182"),
+            Read.of("height", "f_85360_", "field_198130_q", "field_5197"),
     };
     /** Where it goes back to. */
     private static final Read[] WINDOWED = {
-            Read.of("windowedX", "f_85350_", "field_198120_g"), Read.of("windowedY", "f_85351_", "field_198121_h"),
-            Read.of("windowedWidth", "f_85352_", "field_198122_i"), Read.of("windowedHeight", "f_85353_", "field_198123_j"),
+            Read.of("windowedX", "f_85350_", "field_198120_g", "field_5175"),
+            Read.of("windowedY", "f_85351_", "field_198121_h", "field_5185"),
+            Read.of("windowedWidth", "f_85352_", "field_198122_i", "field_5174"),
+            Read.of("windowedHeight", "f_85353_", "field_198123_j", "field_5184"),
     };
 
     private static GlfwWindow last;

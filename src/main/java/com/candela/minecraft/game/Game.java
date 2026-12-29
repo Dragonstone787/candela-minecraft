@@ -1,14 +1,14 @@
 package com.candela.minecraft.game;
 
-/** The running Minecraft: the one class that has had the same name in every version. */
+/** The running Minecraft, from which everything else is reached. */
 public final class Game {
-    private static final Read INSTANCE = Read.of("getInstance", "m_91087_", "func_71410_x");
-    private static final Read PLAYER = Read.of("player", "f_91074_", "field_71439_g");
-    private static final Read LEVEL = Read.of("level", "f_91073_", "field_71441_e");
-    private static final Read GAME_MODE = Read.of("gameMode", "f_91072_", "field_71442_b");
-    private static final Read SCREEN = Read.of("screen", "f_91080_", "field_71462_r");
+    private static final Read INSTANCE = Read.of("getInstance", "m_91087_", "func_71410_x", "method_1551");
+    private static final Read PLAYER = Read.of("player", "f_91074_", "field_71439_g", "field_1724");
+    private static final Read LEVEL = Read.of("level", "f_91073_", "field_71441_e", "field_1687");
+    private static final Read GAME_MODE = Read.of("gameMode", "f_91072_", "field_71442_b", "field_1761");
+    private static final Read SCREEN = Read.of("screen", "f_91080_", "field_71462_r", "field_1755");
     private static final Read GUI = Read.of("gui");
-    private static final Read PAUSED = Read.of("isPaused", "m_91104_", "func_147113_T");
+    private static final Read PAUSED = Read.of("isPaused", "m_91104_", "func_147113_T", "method_1493");
 
     private static final Class<?> MINECRAFT = type();
 
@@ -16,11 +16,15 @@ public final class Game {
     }
 
     private static Class<?> type() {
-        try {
-            return Class.forName("net.minecraft.client.Minecraft", false, Game.class.getClassLoader());
-        } catch (ClassNotFoundException | LinkageError | RuntimeException e) {
-            return null;
+        // Fabric has a name of its own for it up to 1.21.11. Everywhere else it has always been called the same.
+        for (String name : new String[] {"net.minecraft.client.Minecraft", "net.minecraft.class_310"}) {
+            try {
+                return Class.forName(name, false, Game.class.getClassLoader());
+            } catch (ClassNotFoundException | LinkageError | RuntimeException e) {
+                continue;
+            }
         }
+        return null;
     }
 
     /** Whether this is a game and not a server. */

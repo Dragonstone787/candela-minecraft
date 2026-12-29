@@ -1,4 +1,4 @@
-// One jar for every Forge and NeoForge from Minecraft 1.7.10 on. It isn't built against
+// One jar for Forge from Minecraft 1.7.10 on, NeoForge and Fabric. It isn't built against
 // Minecraft or a mod loader: the mod looks up the few things it needs while the game runs
 // (see game/Read.java), and src/stubs has the signatures of the few loader and library
 // classes it does call. Nothing in src/stubs goes into the jar.
@@ -48,7 +48,7 @@ tasks.named('test', Test) {
 tasks.named('processResources', ProcessResources) {
     def values = [version: project.version.toString()]
     inputs.properties values
-    filesMatching(['mcmod.info', 'META-INF/*.toml']) {
+    filesMatching(['mcmod.info', 'fabric.mod.json', 'META-INF/*.toml']) {
         expand values
     }
 }
@@ -68,7 +68,7 @@ tasks.named('jar', Jar) {
                 'Specification-Version': '1',
                 'Implementation-Title': 'candela-minecraft',
                 'Implementation-Version': project.version,
-                // How Forge finds the mixin (NeoForge reads it from the .toml files).
+                // How Forge finds the mixin (NeoForge and Fabric have it in their own files).
                 'MixinConfigs': 'candela.mixins.json',
         )
     }

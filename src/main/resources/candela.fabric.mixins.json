@@ -1,0 +1,9 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.candela.minecraft.mixin",
+  "plugin": "com.candela.minecraft.loader.MixinPlugin",
+  "compatibilityLevel": "JAVA_8",
+  "client": ["FabricTickMixin"],
+  "injectors": {"defaultRequire": 0}
+}
