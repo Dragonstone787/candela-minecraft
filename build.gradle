@@ -1,0 +1,90 @@
+// One jar for every Forge and NeoForge from Minecraft 1.5.2 on. It isn't built against
+// Minecraft or a mod loader: the mod looks up the few things it needs while the game runs
+// (see game/Read.java), and src/stubs has the signatures of the few loader and library
+// classes it does call. Nothing in src/stubs goes into the jar.
+plugins {
+    id 'java'
+}
+
+group = 'com.candela.minecraft'
+base.archivesName = 'candela-minecraft'
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    // The last JDK that still writes the Java 7 classes Minecraft up to 1.7.2 needs.
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+}
+
+sourceSets {
+    stubs
+    main {
+        compileClasspath += stubs.output
+    }
+    // Only loaded since Minecraft 1.8, so it may name what Java 8 brought.
+    modern {
+        compileClasspath += stubs.output + main.output
+    }
+    test {
+        compileClasspath += modern.output
+        runtimeClasspath += modern.output
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xlint:all,-options,-processing,-classfile']
+}
+tasks.named('compileJava', JavaCompile) {
+    options.release = 7
+}
+['compileStubsJava', 'compileModernJava'].each {
+    tasks.named(it, JavaCompile) {
+        sourceCompatibility = '7'
+        targetCompatibility = '7'
+    }
+}
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    systemProperty 'candela.version', project.version
+}
+
+tasks.named('processResources', ProcessResources) {
+    def values = [version: project.version.toString()]
+    inputs.properties values
+    filesMatching(['mcmod.info', 'META-INF/*.toml']) {
+        expand values
+    }
+}
+
+tasks.named('jar', Jar) {
+    from sourceSets.modern.output
+    from('LICENSE') {
+        into 'META-INF'
+        rename { 'LICENSE-candela.txt' }
+    }
+    from('NOTICE') {
+        into 'META-INF'
+        rename { 'NOTICE-candela.txt' }
+    }
+    manifest {
+        attributes(
+                'Specification-Title': 'candela',
+                'Specification-Version': '1',
+                'Implementation-Title': 'candela-minecraft',
+                'Implementation-Version': project.version,
+                // How Forge finds the mixin (NeoForge reads it from the .toml files).
+                'MixinConfigs': 'candela.mixins.json',
+        )
+    }
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}

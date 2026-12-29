@@ -1,0 +1,9 @@
+{
+  "candela.configuration.title": "Candela",
+  "candela.configuration.section.candela.client.toml": "Candela",
+  "candela.configuration.section.candela.client.toml.title": "Candela",
+  "candela.configuration.borderless_fullscreen": "Borderless fullscreen",
+  "candela.configuration.borderless_fullscreen.tooltip": "Fullscreen as a borderless window over the whole screen instead of exclusive fullscreen, so Candela keeps seeing the screen and switching to another window is instant. The screen keeps the resolution Windows gives it. Windows only, and only up to Minecraft 1.21.11: later versions do this themselves.",
+  "candela.configuration.send_game_state": "Send to Candela",
+  "candela.configuration.send_game_state.tooltip": "Health, hunger, effects, dimension, weather, damage and deaths go to Candela on this PC, which turns them into lighting."
+}

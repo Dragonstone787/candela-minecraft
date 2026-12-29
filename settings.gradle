@@ -1,0 +1,6 @@
+plugins {
+    // Downloads the JDK the build asks for, where there is none.
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'candela-minecraft'

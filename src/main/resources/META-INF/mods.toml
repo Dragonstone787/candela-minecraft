@@ -1,0 +1,20 @@
+# Forge since Minecraft 1.13, and NeoForge for 1.20.1 to 1.20.4. There are no version ranges on purpose:
+# the mod looks up what the game has, and leaves out what it doesn't find.
+modLoader="javafml"
+loaderVersion="[1,)"
+license="Apache-2.0"
+
+[[mods]]
+modId="candela"
+version="${version}"
+displayName="Candela"
+displayURL="https://candelapc.com"
+authors="Candela"
+description='''
+Sends your game's state (health, hunger, air, experience, effects, dimension, weather, damage and deaths) to Candela on this PC, which turns it into RGB lighting. Also makes fullscreen borderless, so Candela can keep following the screen.
+'''
+# Servers don't need the mod, and one that has it is fine too.
+displayTest="IGNORE_ALL_VERSION"
+
+[[mixins]]
+config="candela.mixins.json"

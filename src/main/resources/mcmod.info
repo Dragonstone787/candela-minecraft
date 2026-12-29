@@ -1,0 +1,10 @@
+[
+  {
+    "modid": "candela",
+    "name": "Candela",
+    "description": "Sends your game's state (health, hunger, air, experience, effects, dimension, weather, damage and deaths) to Candela on this PC, which turns it into RGB lighting. Also makes fullscreen borderless, so Candela can keep following the screen.",
+    "version": "${version}",
+    "url": "https://candelapc.com",
+    "authorList": ["Candela"]
+  }
+]
