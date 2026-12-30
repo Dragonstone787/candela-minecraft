@@ -34,20 +34,22 @@ A few things depend on the version of Minecraft:
 You need Candela on the same PC and under the same account. Any launcher works, for example the Minecraft Launcher,
 CurseForge, Modrinth, Prism, MultiMC or ATLauncher.
 
-There is no release yet, so you have to build the jar. You need Java 17 or newer.
-
-```sh
-./gradlew build          # gradlew.bat build on Windows
-```
-
-1. Copy `build/libs/candela-minecraft-0.2.0.jar` into the `mods` folder of your Minecraft instance. Your launcher can
-   open the folder of the instance. With the Minecraft Launcher it's `%APPDATA%\.minecraft\mods`.
+1. Download `candela-minecraft-0.2.0.jar` from the
+   [releases page](https://github.com/Dragonstone787/candela-minecraft/releases) and put it into the `mods` folder of
+   your Minecraft instance. Your launcher can open the folder of the instance. With the Minecraft Launcher it's
+   `%APPDATA%\.minecraft\mods`.
 2. In Candela, open **Games**, look for **Minecraft** and click **Add**.
 3. Start the game. The mod finds Candela by itself.
 
 If you had the older `candela-0.1.0.jar`, delete it first. Your settings stay.
 
 To remove the mod, delete the jar from the `mods` folder. You can also remove Minecraft from Candela's Games page.
+
+You can also build the jar yourself. You need Java 17 or newer, and the jar is in `build/libs` afterwards:
+
+```sh
+./gradlew build          # gradlew.bat build on Windows
+```
 
 ## Settings
 
